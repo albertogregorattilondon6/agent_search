@@ -2,10 +2,11 @@
 
 ## mandatory files
 - [project_specs.md](in this project folder root): defines what we are building.
-- [workflows.md](in this project folder root): defines the tasks to be done and the order to do them in.
+- [workflows/task_x.md](in this project folder root): list of tasks to be executed and the order to do them in.
 
 ## How the agent works
-- read the instructions provided by task files in the workflow folder (what we want to happen is `split in tasks like task_1.md, task_2.md...)
+- read the project_specs.md to get an overview of the project
+- read the instructions provided by task files in the workflows folder (what we want to happen is `split in tasks like task_1.md, task_2.md...)
 - create python scripts actions (python scripts in `scripts/`) one action for each task: task_1.py, task_2.py...
     
 ## File structure 
