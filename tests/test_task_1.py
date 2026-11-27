@@ -142,3 +142,6 @@ def test_write_results_to_excel_and_preserve_flags(tmp_path: Path) -> None:
     assert ws2.cell(row=2, column=4).value == 2024
     assert ws2.cell(row=2, column=6).value == "Y"
     wb2.close()
+
+# test
+
