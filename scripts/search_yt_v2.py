@@ -1,6 +1,7 @@
 import urllib.parse
 import yt_dlp
 import openpyxl
+from pathlib import Path
 
 # channel_handle = "@francescociulla"
 # query = "docker tutorial"
@@ -17,7 +18,9 @@ ydl_opts = {
 }
 
 # Open an Excel file to export the results
-yt_results = '/output/yt_results.xlsx'
+ROOT_DIR = Path(__file__).resolve().parent.parent
+output_dir = ROOT_DIR / "output"
+yt_results = output_dir / "yt_results.xlsx"
 
 with open(yt_results, 'w') as outfile:
     workbook = openpyxl.Workbook()
@@ -34,11 +37,6 @@ with yt_dlp.YoutubeDL(ydl_opts) as ydl:
     if not entry:
       continue
 
-    # print(
-    #     f" {entry.get('title')} -"
-    #     f" {entry.get('release_year')} -"
-    #     f" {entry.get('url')}"
-    # )
     row = [
         channel_handle,
         entry.get("title"),
@@ -49,3 +47,4 @@ with yt_dlp.YoutubeDL(ydl_opts) as ydl:
 
 workbook.save("yt_results.xlsx")
 outfile.close()
+print('yt_results.xlsx file created successfully in the output directory.')
