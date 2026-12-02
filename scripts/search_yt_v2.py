@@ -1,5 +1,6 @@
 import urllib.parse
 import yt_dlp
+import openpyxl
 
 # channel_handle = "@francescociulla"
 # query = "docker tutorial"
@@ -14,14 +15,37 @@ ydl_opts = {
     "quiet": True,
     "playlistend": 5,  # Limit to top 5 results
 }
+
+# Open an Excel file to export the results
+yt_results = '/output/yt_results.xlsx'
+
+with open(yt_results, 'w') as outfile:
+    workbook = openpyxl.Workbook()
+    sheet = workbook.active
+    sheet.title = "yt_results"
+
+    # Write headers
+    headers = ["YT_Channel", "Title", "Release_Year", "URL", "Export"]
+    sheet.append(headers)
+
 with yt_dlp.YoutubeDL(ydl_opts) as ydl:
   info = ydl.extract_info(channel_url, download=False)
   for entry in info.get("entries", []):
     if not entry:
       continue
 
-    print(
-        f" {entry.get('title')} -"
-        f" {entry.get('release_year')} -"
-        f" {entry.get('url')}"
-    )
+    # print(
+    #     f" {entry.get('title')} -"
+    #     f" {entry.get('release_year')} -"
+    #     f" {entry.get('url')}"
+    # )
+    row = [
+        channel_handle,
+        entry.get("title"),
+        entry.get("release_year"),
+        entry.get("url"),
+    ]
+    sheet.append(row)
+
+workbook.save("yt_results.xlsx")
+outfile.close()
