@@ -1,21 +1,34 @@
 import urllib.parse
 import yt_dlp
 import csv
+from datetime import datetime
 from pathlib import Path
 
+################################################################################
+# Query management
+################################################################################
+# Hardcoded query
+# query = "digiuno intermittente, intermittent fasting"
 
-query = "vitamina d"
+# Query using a prompt
+query = input("Enter a search query: ").strip()
+while not query:
+    query = input("Enter a search query: ").strip()
+
 encoded_query = urllib.parse.quote(query)
-
+################################################################################
+# Setup Input/Output files
+################################################################################
 # YouTube input channels file
 ROOT_DIR = Path(__file__).resolve().parent.parent
 output_dir = ROOT_DIR / "resources"
 input_file = output_dir / "yt_channels.txt"
 
-# CSV output file to export the results
+# CSV output file to export the results and log file
 ROOT_DIR = Path(__file__).resolve().parent.parent
 output_dir = ROOT_DIR / "output"
 yt_results = output_dir / "yt_results.csv"
+log_file = output_dir / "log.txt"
 
 # Open CSV output file to add the header
 with open(yt_results, 'w', newline='', encoding='utf-8') as outfile:
@@ -23,11 +36,11 @@ with open(yt_results, 'w', newline='', encoding='utf-8') as outfile:
     headers = ["YT_Channel", "Title", "Release_Year", "URL", "Export"]
     writer.writerow(headers)
 
+# Open the log file
 
-def search_youtube(channel_handle, query, outfile):
+################################################################################
+def search_youtube(channel_handle, query, outfile, logfile):
     encoded_query = urllib.parse.quote(query)
-    # print(channel_handle)
-    # print(encoded_query)
     channel_url = f"https://www.youtube.com/{channel_handle}/search?query={encoded_query}"
 
     ydl_opts = {
@@ -46,7 +59,7 @@ def search_youtube(channel_handle, query, outfile):
             
             # Check if entry has a title to prevent writing empty rows
             if entry.get("title"):
-                print(entry)
+                # print(entry)
                 row = [
                     channel_handle,
                     entry.get("title"),
@@ -54,10 +67,15 @@ def search_youtube(channel_handle, query, outfile):
                     entry.get("url"),
                 ]
                 writer.writerow(row)
+                # logfile.write(str(row) + "\n")  # this converts each line returned into a string
 
-##############################################
+################################################################################
 ## MAIN
-##############################################
+################################################################################
+# Open the log file
+logfile = open(log_file, 'a', newline='', encoding="utf-8")
+logfile.write(datetime.now().strftime("%d/%m/%Y %H:%M:%S") + "|" + query +"\n")
+
 # Read the YouTube channels from the file and call the YouTube search function for each channel
 with open(input_file, newline='', encoding="utf-8") as file:
     outfile = open(yt_results, 'a', newline='', encoding="utf-8")
@@ -65,8 +83,10 @@ with open(input_file, newline='', encoding="utf-8") as file:
         line = line.strip()
         if line:
             # print(line)
-            search_youtube(channel_handle=line, query=query, outfile=outfile)
+            search_youtube(channel_handle=line, query=query, outfile=outfile, logfile=log_file)
 
     outfile.close()
+
+logfile.close()
 
 print('yt_results.csv file created successfully in the output directory.')
