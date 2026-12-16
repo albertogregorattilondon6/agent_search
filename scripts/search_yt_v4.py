@@ -13,11 +13,7 @@ from pathlib import Path
 # Query using a prompt
 query_it = input("Enter a search query [IT]: ").strip()
 query_en = input("Enter a search query [EN]: ").strip()
-# while not query:
-#     query = input("Enter a search query: ").strip()
 
-encoded_query_it = urllib.parse.quote(query_it)
-encoded_query_en = urllib.parse.quote(query_en)
 ################################################################################
 # Setup Input/Output files
 ################################################################################
@@ -45,6 +41,7 @@ with open(yt_results, 'w', newline='', encoding='utf-8') as outfile:
 def search_youtube(channel_handle, query, outfile):
     encoded_query = urllib.parse.quote(query)
     channel_url = f"https://www.youtube.com/{channel_handle}/search?query={encoded_query}"
+    print(f'Searching YouTube channel: {channel_handle} with query: {query}')
 
     ydl_opts = {
         "extract_flat": True,
@@ -62,7 +59,6 @@ def search_youtube(channel_handle, query, outfile):
 
             # Check if entry has a title to prevent writing empty rows
             if entry.get("title"):
-                # print(entry)
                 row = [
                     channel_handle,
                     entry.get("title"),
@@ -88,15 +84,10 @@ with open(input_file, newline='', encoding="utf-8") as yt_file:
     next(csv_reader, None)  # Skip the header row
 
     for row in csv_reader:
-        # print(row, ' - ', row[1])
         if row[1] == 'it':
-            print('language: ', row[1], 'Query: ', encoded_query_it)
-            search_youtube(channel_handle=row[0], query=encoded_query_it, outfile=outfile)
+            search_youtube(channel_handle=row[0], query=query_it, outfile=outfile)
         if row[1] == 'en':
-            print('language: ', row[1], 'Query: ', encoded_query_en)
-            search_youtube(channel_handle=row[0], query=encoded_query_en, outfile=outfile)
-            # print(line)
-
+            search_youtube(channel_handle=row[0], query=query_en, outfile=outfile)
 
     outfile.close()
 

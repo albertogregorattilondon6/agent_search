@@ -39,9 +39,10 @@ with open(yt_results, 'w', newline='', encoding='utf-8') as outfile:
 # Open the log file
 
 ################################################################################
-def search_youtube(channel_handle, query, outfile, logfile):
+def search_youtube(channel_handle, query, outfile):
     encoded_query = urllib.parse.quote(query)
     channel_url = f"https://www.youtube.com/{channel_handle}/search?query={encoded_query}"
+    print(f'Searching YouTube channel: {channel_handle} with query: {query}')
 
     ydl_opts = {
         "extract_flat": True,
@@ -73,8 +74,8 @@ def search_youtube(channel_handle, query, outfile, logfile):
 ## MAIN
 ################################################################################
 # Open the log file
-logfile = open(log_file, 'a', newline='', encoding="utf-8")
-logfile.write(datetime.now().strftime("%d/%m/%Y %H:%M:%S") + "|" + query +"\n")
+# logfile = open(log_file, 'a', newline='', encoding="utf-8")
+# logfile.write(datetime.now().strftime("%d/%m/%Y %H:%M:%S") + "|" + query +"\n")
 
 # Read the YouTube channels from the file and call the YouTube search function for each channel
 with open(input_file, newline='', encoding="utf-8") as file:
@@ -83,10 +84,10 @@ with open(input_file, newline='', encoding="utf-8") as file:
         line = line.strip()
         if line:
             # print(line)
-            search_youtube(channel_handle=line, query=query, outfile=outfile, logfile=log_file)
+            search_youtube(channel_handle=line, query=query, outfile=outfile)
 
     outfile.close()
 
-logfile.close()
+# logfile.close()
 
 print('yt_results.csv file created successfully in the output directory.')
