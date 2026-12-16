@@ -9,7 +9,7 @@ from pathlib import Path
 ################################################################################
 # Hardcoded query
 # query = "digiuno intermittente, intermittent fasting"
-
+0
 # Query using a prompt
 query = input("Enter a search query: ").strip()
 while not query:
