@@ -9,3 +9,5 @@ The system is composed of the following components:
 2. Local knowledge base (obsidian)
 3. List of sources (youtube channels, web sites)
 
+## YouTube search UI
+Install dependencies with `pip install -r requirements.txt`, then start the web interface from the repository root with `python web/ui_v1.py`. Enter both Italian and English search queries and select **Search**. Results are saved to `output/yt_results.csv`.
