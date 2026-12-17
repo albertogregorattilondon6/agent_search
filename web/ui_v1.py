@@ -1,15 +1,17 @@
 import csv
 import subprocess
+import webbrowser
+import time
 import sys
 from pathlib import Path
+from nicegui import app, run, ui
 
-from nicegui import run, ui
-
-
+# Set up paths for input/output files and scripts
 ROOT_DIR = Path(__file__).resolve().parent.parent
 CHANNELS_FILE = ROOT_DIR / "resources" / "yt_channels_2.csv"
-SEARCH_SCRIPT = ROOT_DIR / "scripts" / "search_yt_v4.py"
 RESULTS_FILE = ROOT_DIR / "output" / "yt_results.csv"
+SEARCH_SCRIPT = ROOT_DIR / "scripts" / "search_yt_v4.py"
+
 
 with CHANNELS_FILE.open(newline="", encoding="utf-8") as channels_file:
     channel_reader = csv.reader(channels_file)
@@ -33,14 +35,33 @@ with RESULTS_FILE.open(newline="", encoding="utf-8") as results_file:
         for row in results_reader
     ]
 
+# def load_results():
+#     with RESULTS_FILE.open(newline="", encoding="utf-8") as results_file:
+#         results_reader = csv.reader(results_file)
+#         next(results_reader, None)
+#         return [
+#             {
+#                 "channel": row[0].strip(),
+#                 "title": row[1].strip(),
+#                 "release_year": row[2].strip(),
+#                 "url": row[3].strip(),
+#                 # "export": row[4].strip(),
+#             }
+#             for row in results_reader
+#         ]
+
+# results_rows = load_results()
+
 ## Page Title
-ui.label("YouTube channel search").classes("text-h5")
+ui.label("My YouTube Channels Search").classes("text-h5")
 
 ## Search Form
-query_it = ui.input("Italian search query", placeholder="Enter a topic in Italian")
-query_en = ui.input("English search query", placeholder="Enter a topic in English")
+query_it = ui.input("Enter a topic in Italian", placeholder="Enter a topic in Italian")
+query_en = ui.input("Enter a topic in English", placeholder="Enter a topic in English")
 
-## YT channel table
+ui.html("<br>")
+
+## Display YouTube channel table
 ui.table(
     columns=[
         {"name": "channel", "label": "Channel", "field": "channel", "align": "left"},
@@ -51,6 +72,7 @@ ui.table(
 ).style("width: fit-content; max-width: 100%;")
 status = ui.label()
 
+# Search button
 search_button = ui.button("Search")
 
 async def submit_search():
@@ -88,11 +110,15 @@ async def submit_search():
     finally:
         search_button.enable()
 
-
 search_button.on("click", submit_search)
+
+ui.html("<br>")
 
 ##Results table
 ui.label("Search Results").classes("text-h5")
+refresh_results_button = ui.button("Refresh results", icon="refresh")
+open_all_results_button = ui.button("Open all YouTube videos", icon="open_in_new")
+
 results_table = ui.table(
     columns=[
         {"name": "channel", "label": "Channel", "field": "channel", "align": "left"},
@@ -118,4 +144,41 @@ results_table.add_slot(
     """,
 )
 
-ui.run(title="YouTube channel search")
+# Function to refresh the results table
+def refresh_results():
+    try:
+        # results_table.rows = load_results()
+        results_table.update()
+    except (OSError, csv.Error, IndexError) as error:
+        ui.notify(f"Could not refresh results: {error}", type="negative")
+        return
+    ui.notify("Results refreshed.", type="positive")
+
+refresh_results_button.on("click", refresh_results)
+
+# Function to open results in Firefox
+def open_results_in_firefox2():
+    browser = webbrowser.get("firefox")
+
+    with RESULTS_FILE.open(newline="", encoding="utf-8") as yt_videos:
+        csv_reader = csv.reader(yt_videos)
+        for row in csv_reader:
+            url = row[3].strip()
+            if url:
+                browser.open_new_tab(url)
+                time.sleep(2)  # Optional: Add a delay between opening tabs to avoid overwhelming the browser
+
+
+open_all_results_button.on("click", open_results_in_firefox2)
+
+#################################################################################################
+# Main function to run the NiceGUI app
+#################################################################################################
+# @app.on_startup
+# def open_ui_in_firefox():
+#     subprocess.Popen(["firefox.exe", "--new-window", "http://192.168.1.173:8080"])
+#
+#
+# ui.run(title="YouTube channel search", show=False)
+
+ui.run(host="0.0.0.0", port=8080, title="YouTube channel search", show=False)
