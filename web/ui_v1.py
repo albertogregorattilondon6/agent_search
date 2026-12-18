@@ -21,36 +21,23 @@ with CHANNELS_FILE.open(newline="", encoding="utf-8") as channels_file:
         for row in channel_reader
     ]
 
-with RESULTS_FILE.open(newline="", encoding="utf-8") as results_file:
-    results_reader = csv.reader(results_file)
-    next(results_reader, None)
-    results_rows = [
-        {
-            "channel": row[0].strip(),
-            "title": row[1].strip(),
-            "release_year": row[2].strip(),
-            "url": row[3].strip(),
-            # "export": row[4].strip(),
-        }
-        for row in results_reader
-    ]
+def load_results():
+    with RESULTS_FILE.open(newline="", encoding="utf-8") as results_file:
+        results_reader = csv.reader(results_file)
+        next(results_reader, None)
+        return [
+            {
+                "channel": row[0].strip(),
+                "title": row[1].strip(),
+                "release_year": row[2].strip(),
+                "url": row[3].strip(),
+                # "export": row[4].strip(),
+            }
+            for row in results_reader
+        ]
 
-# def load_results():
-#     with RESULTS_FILE.open(newline="", encoding="utf-8") as results_file:
-#         results_reader = csv.reader(results_file)
-#         next(results_reader, None)
-#         return [
-#             {
-#                 "channel": row[0].strip(),
-#                 "title": row[1].strip(),
-#                 "release_year": row[2].strip(),
-#                 "url": row[3].strip(),
-#                 # "export": row[4].strip(),
-#             }
-#             for row in results_reader
-#         ]
 
-# results_rows = load_results()
+results_rows = load_results()
 
 ## Page Title
 ui.label("My YouTube Channels Search").classes("text-h5")
@@ -147,7 +134,7 @@ results_table.add_slot(
 # Function to refresh the results table
 def refresh_results():
     try:
-        # results_table.rows = load_results()
+        results_table.rows = load_results()
         results_table.update()
     except (OSError, csv.Error, IndexError) as error:
         ui.notify(f"Could not refresh results: {error}", type="negative")
@@ -181,4 +168,4 @@ open_all_results_button.on("click", open_results_in_firefox2)
 #
 # ui.run(title="YouTube channel search", show=False)
 
-ui.run(host="0.0.0.0", port=8080, title="YouTube channel search", show=False)
+ui.run(host="192.168.1.173", port=8080, title="YouTube channel search", show=False)
